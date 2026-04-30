@@ -1,0 +1,1672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Small Team Content Engine — The Practitioner's Playbook</title>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=DM+Mono:wght@300;400;500&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0d0c0a;
+    --paper: #f6f1e9;
+    --paper-dark: #ede6d8;
+    --paper-mid: #e5ddd0;
+    --accent: #b83a16;
+    --accent-light: #f2e4de;
+    --accent-mid: #d4623a;
+    --rule: #cdc5b4;
+    --muted: #7a7265;
+    --prompt-bg: #0c1810;
+    --prompt-green: #5aaa6a;
+    --prompt-green-dim: #3d7a4a;
+    --warning: #7a5c1a;
+    --warning-bg: #fdf3df;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 17px;
+    line-height: 1.75;
+    overflow-x: hidden;
+  }
+
+  /* ── HEADER ── */
+  .site-header {
+    background: var(--ink);
+    position: sticky;
+    top: 0;
+    z-index: 200;
+    border-bottom: 2px solid var(--accent);
+  }
+  .header-inner {
+    max-width: 1140px;
+    margin: 0 auto;
+    padding: 0 2rem;
+    height: 54px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .site-logo {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.76rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgba(246,241,233,0.6);
+  }
+  .header-pill {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent-mid);
+    border: 1px solid rgba(180,80,30,0.4);
+    padding: 0.3rem 0.85rem;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 8rem 2rem 7rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      repeating-linear-gradient(90deg, transparent, transparent 79px, rgba(255,255,255,0.018) 80px),
+      repeating-linear-gradient(0deg, transparent, transparent 79px, rgba(255,255,255,0.018) 80px);
+    pointer-events: none;
+  }
+  .hero-inner { max-width: 860px; margin: 0 auto; position: relative; z-index: 1; }
+
+  .hero-kicker {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent-mid);
+    margin-bottom: 2.25rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  .hero-kicker::before {
+    content: '';
+    display: block;
+    width: 28px;
+    height: 1px;
+    background: var(--accent-mid);
+    flex-shrink: 0;
+  }
+
+  h1 {
+    font-family: 'Libre Baskerville', Georgia, serif;
+    font-size: clamp(3rem, 6.5vw, 5.5rem);
+    font-weight: 700;
+    line-height: 1.06;
+    letter-spacing: -0.025em;
+    color: var(--paper);
+    margin-bottom: 2.25rem;
+  }
+  h1 em { font-style: italic; color: var(--accent-mid); }
+
+  .hero-deck {
+    font-size: 1.15rem;
+    line-height: 1.7;
+    color: rgba(246,241,233,0.6);
+    max-width: 600px;
+    margin-bottom: 3.5rem;
+  }
+
+  .hero-stats {
+    display: flex;
+    gap: 3rem;
+    flex-wrap: wrap;
+    border-top: 1px solid rgba(255,255,255,0.1);
+    padding-top: 2.5rem;
+  }
+  .stat-item { display: flex; flex-direction: column; gap: 0.3rem; }
+  .stat-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgba(246,241,233,0.35);
+  }
+  .stat-value {
+    font-size: 0.92rem;
+    color: rgba(246,241,233,0.85);
+  }
+
+  /* ── PROVOCATION BAND ── */
+  .provocation {
+    background: var(--accent);
+    padding: 4.5rem 2rem;
+  }
+  .provocation-inner { max-width: 860px; margin: 0 auto; }
+  .provocation p {
+    font-family: 'Libre Baskerville', Georgia, serif;
+    font-size: clamp(1.2rem, 2.2vw, 1.65rem);
+    line-height: 1.6;
+    font-style: italic;
+    color: white;
+  }
+  .provocation p strong { font-style: normal; font-weight: 700; }
+
+  /* ── MAIN ── */
+  .main {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 5.5rem 2rem 4rem;
+  }
+
+  /* ── PROMISE ── */
+  .promise-block {
+    border: 1px solid var(--rule);
+    border-top: 5px solid var(--ink);
+    background: white;
+    padding: 3rem;
+    margin-bottom: 2rem;
+  }
+  .block-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 1.5rem;
+  }
+  .promise-block p {
+    font-family: 'Libre Baskerville', Georgia, serif;
+    font-size: 1.08rem;
+    line-height: 1.7;
+    color: var(--ink);
+    margin-bottom: 1.1rem;
+  }
+  .promise-block p:last-of-type { margin-bottom: 0; }
+  .promise-block strong { font-weight: 700; }
+
+  /* ── SCEPTIC ── */
+  .sceptic-block {
+    background: var(--paper-dark);
+    border: 1px solid var(--rule);
+    border-left: 4px solid var(--accent);
+    padding: 2.5rem;
+    margin-bottom: 2rem;
+  }
+  .sceptic-block h3 {
+    font-family: 'Libre Baskerville', Georgia, serif;
+    font-size: 1.05rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+    color: var(--ink);
+  }
+  .sceptic-block p {
+    font-size: 0.95rem;
+    color: #2e2b26;
+    margin-bottom: 0.85rem;
+    line-height: 1.7;
+  }
+  .sceptic-block p:last-child { margin-bottom: 0; }
+
+  /* ── HOW TO USE ── */
+  .how-to-use {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 2.5rem;
+    margin-bottom: 5rem;
+  }
+  .how-to-use .block-label { color: rgba(246,241,233,0.35); margin-bottom: 1.25rem; }
+  .how-to-use p {
+    font-size: 0.92rem;
+    color: rgba(246,241,233,0.7);
+    margin-bottom: 0.75rem;
+    line-height: 1.7;
+  }
+  .how-to-use p:last-child { margin-bottom: 0; }
+  .how-to-use strong { color: rgba(246,241,233,0.95); }
+
+  /* ── SECTION ── */
+  .section { margin-bottom: 6.5rem; }
+
+  .section-header { margin-bottom: 2rem; }
+  .section-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 0.6rem;
+  }
+  .section-tag::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--rule);
+  }
+
+  .section h2 {
+    font-family: 'Libre Baskerville', Georgia, serif;
+    font-size: clamp(1.7rem, 3vw, 2.4rem);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+    margin-bottom: 0.6rem;
+  }
+
+  .section-pain {
+    font-family: 'Libre Baskerville', Georgia, serif;
+    font-style: italic;
+    font-size: 1.05rem;
+    color: var(--accent);
+    border-left: 2px solid var(--accent);
+    padding-left: 1rem;
+    margin-bottom: 1.75rem;
+  }
+
+  .section-intro p {
+    color: #2a2722;
+    margin-bottom: 1.1rem;
+    font-size: 0.97rem;
+  }
+  .section-intro p:last-child { margin-bottom: 0; }
+
+  /* ── STEP ── */
+  .step {
+    border: 1px solid var(--rule);
+    background: white;
+    overflow: hidden;
+    margin-top: 2.25rem;
+  }
+  .step-head {
+    background: var(--paper-dark);
+    border-bottom: 1px solid var(--rule);
+    padding: 1rem 1.5rem;
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+  }
+  .step-id {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .step-name {
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: var(--ink);
+    line-height: 1.4;
+  }
+  .step-body { padding: 1.75rem; }
+  .step-body > p {
+    font-size: 0.93rem;
+    color: #2e2b26;
+    margin-bottom: 1.1rem;
+    line-height: 1.7;
+  }
+
+  /* ── DOCUMENT FEED ── */
+  .doc-feed {
+    background: var(--paper-dark);
+    border: 1px solid var(--rule);
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1.25rem;
+  }
+  .doc-feed-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 0.75rem;
+  }
+  .doc-feed ul {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .doc-feed li {
+    background: white;
+    border: 1px solid var(--rule);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    padding: 0.3rem 0.75rem;
+    color: var(--ink);
+  }
+  .doc-feed-note {
+    margin-top: 0.75rem;
+    font-size: 0.83rem;
+    color: var(--muted);
+    font-style: italic;
+  }
+
+  /* ── PROMPT ── */
+  .prompt-block {
+    background: var(--prompt-bg);
+    margin: 1.25rem 0;
+    overflow: hidden;
+  }
+  .prompt-head {
+    background: rgba(90,170,106,0.1);
+    border-bottom: 1px solid rgba(90,170,106,0.15);
+    padding: 0.65rem 1.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .prompt-head-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--prompt-green-dim);
+  }
+  .copy-btn {
+    background: rgba(90,170,106,0.15);
+    border: 1px solid rgba(90,170,106,0.25);
+    color: var(--prompt-green-dim);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.62rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 0.25rem 0.8rem;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .copy-btn:hover { background: rgba(90,170,106,0.28); }
+  .copy-btn.copied { color: var(--prompt-green); border-color: var(--prompt-green); }
+
+  .prompt-text {
+    padding: 1.5rem 1.75rem;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.8rem;
+    line-height: 1.85;
+    color: rgba(246,241,233,0.82);
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .pv { color: #f0c565; font-style: italic; } /* prompt variable */
+
+  /* ── WHAT TO DO ── */
+  .wtd {
+    background: var(--accent-light);
+    border-left: 3px solid var(--accent);
+    padding: 1.25rem 1.5rem;
+    margin-top: 1.25rem;
+  }
+  .wtd-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 0.5rem;
+  }
+  .wtd p { font-size: 0.9rem; color: #3a1e10; margin: 0; line-height: 1.65; }
+
+  /* ── SECTION OUTPUT ── */
+  .section-output {
+    background: var(--ink);
+    padding: 1.5rem 1.75rem;
+    margin-top: 2rem;
+    display: flex;
+    gap: 1.25rem;
+    align-items: flex-start;
+  }
+  .so-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent-mid);
+    white-space: nowrap;
+    padding-top: 0.1rem;
+    flex-shrink: 0;
+  }
+  .section-output p {
+    font-size: 0.9rem;
+    color: rgba(246,241,233,0.75);
+    margin: 0;
+    line-height: 1.65;
+  }
+
+  /* ── DIVIDER ── */
+  .divider {
+    border: none;
+    border-top: 1px solid var(--rule);
+    margin: 5.5rem 0;
+  }
+
+  /* ── PROJECT SECTION ── */
+  .project-section {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 4rem;
+    margin-bottom: 5rem;
+  }
+  .project-section .block-label { color: rgba(246,241,233,0.35); margin-bottom: 2rem; }
+  .project-section h2 {
+    font-family: 'Libre Baskerville', Georgia, serif;
+    font-size: clamp(1.6rem, 3vw, 2.2rem);
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--paper);
+    margin-bottom: 1rem;
+  }
+  .project-section > .project-inner > p {
+    font-size: 0.95rem;
+    color: rgba(246,241,233,0.65);
+    margin-bottom: 2rem;
+    max-width: 600px;
+    line-height: 1.7;
+  }
+  .project-inner { }
+
+  .project-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    background: rgba(255,255,255,0.08);
+    margin-bottom: 2.5rem;
+  }
+  @media (max-width: 640px) { .project-grid { grid-template-columns: 1fr; } }
+
+  .project-item {
+    background: rgba(255,255,255,0.03);
+    padding: 1.75rem;
+  }
+  .project-item-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent-mid);
+    margin-bottom: 0.75rem;
+  }
+  .project-item h4 {
+    font-family: 'Instrument Sans', sans-serif;
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: rgba(246,241,233,0.9);
+    margin-bottom: 0.5rem;
+  }
+  .project-item p {
+    font-size: 0.85rem;
+    color: rgba(246,241,233,0.5);
+    line-height: 1.65;
+    margin: 0;
+  }
+
+  .project-cadence {
+    border: 1px solid rgba(255,255,255,0.1);
+    padding: 1.75rem;
+    margin-bottom: 1.5rem;
+  }
+  .project-cadence h4 {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(246,241,233,0.4);
+    margin-bottom: 1rem;
+  }
+  .cadence-row {
+    display: flex;
+    gap: 1.5rem;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    align-items: baseline;
+  }
+  .cadence-row:last-child { border-bottom: none; }
+  .cadence-freq {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--accent-mid);
+    width: 80px;
+    flex-shrink: 0;
+  }
+  .cadence-action {
+    font-size: 0.88rem;
+    color: rgba(246,241,233,0.7);
+    line-height: 1.5;
+  }
+
+  /* ── RISK SECTION ── */
+  .risk-section {
+    border: 1px solid var(--rule);
+    border-left: 5px solid var(--warning);
+    background: var(--warning-bg);
+    padding: 2.75rem;
+    margin-bottom: 5rem;
+  }
+  .risk-section .block-label { color: var(--warning); margin-bottom: 1.5rem; }
+  .risk-section > p {
+    font-size: 0.95rem;
+    color: #3a2e10;
+    margin-bottom: 2rem;
+    line-height: 1.7;
+    max-width: 640px;
+  }
+  .risk-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    background: var(--rule);
+    margin-bottom: 1.5rem;
+  }
+  @media (max-width: 640px) { .risk-grid { grid-template-columns: 1fr; } }
+
+  .risk-item {
+    background: var(--warning-bg);
+    padding: 1.5rem;
+  }
+  .risk-name {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--warning);
+    margin-bottom: 0.6rem;
+  }
+  .risk-item p {
+    font-size: 0.87rem;
+    color: #3a2e10;
+    line-height: 1.65;
+    margin: 0;
+  }
+  .risk-item p strong { font-weight: 600; color: #2a1e08; }
+  .risk-note {
+    font-size: 0.87rem;
+    color: #6a5520;
+    font-style: italic;
+    line-height: 1.65;
+    margin: 0;
+  }
+
+  /* ── PROVENANCE ── */
+  .provenance-band {
+    background: var(--paper-mid);
+    border-top: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+    padding: 2rem 2.5rem;
+    margin-bottom: 5rem;
+    display: flex;
+    gap: 2rem;
+    align-items: center;
+  }
+  @media (max-width: 640px) { .provenance-band { flex-direction: column; gap: 1rem; } }
+  .provenance-marker {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .provenance-text {
+    font-size: 0.9rem;
+    color: #3a3530;
+    font-style: italic;
+    line-height: 1.65;
+    border-left: 1px solid var(--rule);
+    padding-left: 2rem;
+  }
+
+  /* ── FINALE ── */
+  .finale {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 6rem 2rem;
+    text-align: center;
+  }
+  .finale-inner { max-width: 700px; margin: 0 auto; }
+  .finale h2 {
+    font-family: 'Libre Baskerville', Georgia, serif;
+    font-size: clamp(2rem, 4vw, 3.2rem);
+    font-weight: 700;
+    line-height: 1.12;
+    color: var(--paper);
+    margin-bottom: 1.5rem;
+  }
+  .finale h2 em { color: var(--accent-mid); font-style: italic; }
+  .finale > .finale-inner > p {
+    color: rgba(246,241,233,0.55);
+    font-size: 1rem;
+    line-height: 1.75;
+    margin-bottom: 1rem;
+  }
+
+  .deliverables {
+    list-style: none;
+    text-align: left;
+    margin: 3rem 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .deliverables li {
+    display: flex;
+    gap: 1.25rem;
+    align-items: flex-start;
+    padding: 1.1rem 1.4rem;
+    border: 1px solid rgba(255,255,255,0.07);
+    background: rgba(255,255,255,0.025);
+  }
+  .del-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.68rem;
+    color: var(--accent-mid);
+    white-space: nowrap;
+    padding-top: 0.15rem;
+    letter-spacing: 0.05em;
+    flex-shrink: 0;
+  }
+  .deliverables li span {
+    font-size: 0.93rem;
+    color: rgba(246,241,233,0.8);
+    line-height: 1.6;
+  }
+  .deliverables li strong { color: rgba(246,241,233,0.95); }
+
+  .finale-close {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.78rem;
+    letter-spacing: 0.08em;
+    color: rgba(246,241,233,0.28);
+    margin-top: 3rem;
+    line-height: 1.8;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    background: #090806;
+    color: rgba(246,241,233,0.22);
+    text-align: center;
+    padding: 1.75rem 2rem;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+  }
+
+  /* ── SCROLL REVEAL ── */
+  .reveal {
+    opacity: 0;
+    transform: translateY(22px);
+    transition: opacity 0.55s ease, transform 0.55s ease;
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 640px) {
+    .hero { padding: 5rem 1.5rem 4rem; }
+    .main { padding: 3.5rem 1.5rem 3rem; }
+    .project-section { padding: 2.5rem 1.5rem; }
+    .hero-stats { gap: 1.75rem; }
+    .promise-block { padding: 2rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="site-header">
+  <div class="header-inner">
+    <span class="site-logo">Small Team Content Engine</span>
+    <span class="header-pill">Free Playbook</span>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-kicker">A Practitioner's Playbook</div>
+    <h1>The <em>Small Team</em><br>Content Engine</h1>
+    <p class="hero-deck">A step-by-step system for building an AI content operation that produces consistent, on-brand output — regardless of team size, channel, or who's holding the keyboard.</p>
+    <div class="hero-stats">
+      <div class="stat-item">
+        <span class="stat-label">Time investment</span>
+        <span class="stat-value">One focused half-day</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">What you build</span>
+        <span class="stat-value">A working content system</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">Audience</span>
+        <span class="stat-value">Teams of 1–5. Scales further.</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">Cost</span>
+        <span class="stat-value">Free. No catch.</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROVOCATION -->
+<section class="provocation">
+  <div class="provocation-inner">
+    <p>Brand inconsistency isn't a writing problem. <strong>It's a systems problem.</strong> Ten people producing content across five channels with three different interpretations of the brand voice doesn't get fixed by better prompts or a style guide nobody reads. It gets fixed by building a system the whole team can run — one that holds the standard whether it's the CMO or the intern who wrote it.</p>
+    <p style="margin-top:1.25rem; font-size:clamp(1rem,1.8vw,1.3rem); opacity:0.75;">A professional services firm. Three in-house writers, two agency partners, a quarterly campaign brief. Five interpretations of the same brand voice. One audience wondering if they're talking to the same company. This is not an edge case — it's the default state of most content operations above a team of two.</p>
+  </div>
+</section>
+
+<!-- MAIN -->
+<main class="main">
+
+  <!-- PROMISE -->
+  <div class="promise-block reveal">
+    <div class="block-label">What this engine actually does</div>
+    <p>A working AI Content Engine gives your team <strong>repeatable, on-brand content within defined parameters.</strong> Not identical output — consistent output. The difference between a brand that sounds like itself every time, and one that sounds like whoever wrote it that week.</p>
+    <p>The parameters are yours. You define them from your existing brand assets, codify them into rules the AI can follow precisely, and they persist across every session — regardless of which team member, agency, or freelancer is running them.</p>
+    <p><strong>This is not about producing more content faster.</strong> It's about making sure every piece of content starts from the same high floor. Speed is a by-product. Brand coherence is the goal.</p>
+  </div>
+
+  <!-- SCEPTIC -->
+  <div class="sceptic-block reveal">
+    <h3>Why a system — not just better prompts?</h3>
+    <p>In most organisations, everyone is an expert in AI content until they actually have to be one. Opinions are abundant. Repeatable, quality output is not. That gap — between confident opinion and consistent execution — is exactly what a system closes.</p>
+    <p>Better prompts produce better individual outputs. A system produces consistent outputs at scale, across people, over time. Those are different problems.</p>
+    <p>A skilled writer working with good prompts will produce great content. The same writer on a bad day, or a different writer covering for them, or an agency briefed in a hurry — without a system, each of those scenarios produces a different brand. With a system, they produce the same one.</p>
+    <p>The other reason: prompts live in chat history. Systems live in shared infrastructure. When the person who built the workflow leaves, the prompts go with them. The system doesn't.</p>
+  </div>
+
+  <!-- HOW TO USE -->
+  <div class="how-to-use reveal">
+    <div class="block-label">How to use this playbook</div>
+    <p>Work through each section in order. Every section opens with the problem it solves, then gives you <strong>the exact prompts to run</strong> inside your AI platform of choice — ChatGPT, Claude, Gemini, Copilot, or whatever your organisation permits.</p>
+    <p>Critically: most sections ask you to <strong>feed in existing documents</strong> rather than build from scratch. If you have brand guidelines, a tone of voice guide, a style manual, or even a folder of past content — have them ready. The AI extracts and codifies from what already exists. That produces more accurate results and respects work that's already been done.</p>
+    <p>Replace anything in <strong style="color:rgba(246,241,233,0.9); font-family:'DM Mono',monospace; font-size:0.85rem;">[brackets]</strong> with your own details. Don't skip sections — each one feeds the next. By the end you won't have read about building an AI Content Engine. You'll have built one.</p>
+  </div>
+
+  <!-- ════════════════════════════════════════
+       PROBLEM ONE — QUALITY
+  ════════════════════════════════════════ -->
+  <div class="section reveal">
+    <div class="section-header">
+      <div class="section-tag">Problem One</div>
+      <h2>The Quality Problem</h2>
+      <p class="section-pain">"It doesn't sound like us."</p>
+    </div>
+    <div class="section-intro">
+      <p>Every team hits this first. The output is flat, generic, or subtly wrong — recognisable as the brand but not quite right. The instinct is to blame the tool. The real cause is almost always the same: the AI has been given no meaningful context about who you are.</p>
+      <p>AI platforms arrive knowing everything, which means they default to average. This section builds your <strong>Consistency Stack</strong> — the foundational rules that anchor every piece of content the engine produces. Critically, we start by auditing what already exists rather than building from scratch.</p>
+    </div>
+
+    <div class="step">
+      <div class="step-head">
+        <span class="step-id">Step 1.1</span>
+        <span class="step-name">Audit your existing content for voice drift</span>
+      </div>
+      <div class="step-body">
+        <p>Before defining your brand voice, understand where it's already drifting. This step uses the AI to audit a sample of your published content and surface inconsistencies — giving you a factual foundation for the rules you're about to build.</p>
+
+        <div class="doc-feed">
+          <div class="doc-feed-label">What to gather first</div>
+          <ul>
+            <li>10–15 recent content samples</li>
+            <li>Across at least 3 different formats</li>
+            <li>From at least 2 different authors</li>
+            <li>Spanning at least 6 months</li>
+          </ul>
+          <p class="doc-feed-note">Paste the samples directly into the conversation, or upload as a document if your platform supports it. Include the format and author role for each piece — not the name, just the role (e.g. "written by agency", "written by in-house marketer").</p>
+        </div>
+
+        <div class="prompt-block">
+          <div class="prompt-head">
+            <span class="prompt-head-label">Prompt — Content Voice Audit</span>
+            <button class="copy-btn" onclick="copyPrompt(this)">Copy</button>
+          </div>
+          <div class="prompt-text">I'm going to share a set of content samples from our brand. I want you to conduct a brand voice audit.
+
+For each sample, note:
+- The format and apparent channel
+- The dominant tone (e.g. authoritative, conversational, formal, playful)
+- Sentence length and structural patterns
+- Vocabulary level and any jargon present
+- Any distinctive phrases or patterns
+
+After reviewing all samples, produce:
+
+1. A Voice Consistency Score (1–10) with a brief rationale
+2. A list of the 3–5 most common voice patterns across all samples (this is what we sound like at our best)
+3. A list of the 3–5 most significant inconsistencies (this is where we drift)
+4. A preliminary list of words, phrases, or tones that appear frequently enough to suggest they're part of our genuine brand voice
+
+Here are the samples:
+
+<span class="pv">[paste your content samples here — label each one with its format and author role]</span></div>
+        </div>
+        <div class="wtd">
+          <div class="wtd-label">What to do with the output</div>
+          <p>Save the audit results. The "patterns at our best" list is the seed of your Consistency Stack. The inconsistencies list is your quality problem, documented. You'll use both in the next step.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-head">
+        <span class="step-id">Step 1.2</span>
+        <span class="step-name">Extract your Brand Voice Profile from existing assets</span>
+      </div>
+      <div class="step-body">
+        <p>Most organisations of any maturity have brand guidelines, tone of voice documents, or a style guide — even if they're outdated, partial, or sitting in a folder nobody opens. Feed them in. The AI extracts, synthesises, and codifies far more accurately from existing truth than from a blank-page exercise.</p>
+
+        <div class="doc-feed">
+          <div class="doc-feed-label">Documents to feed in — use whatever you have</div>
+          <ul>
+            <li>Brand guidelines</li>
+            <li>Tone of voice guide</li>
+            <li>Style guide or editorial standards</li>
+            <li>Brand strategy or positioning document</li>
+            <li>Your content audit from Step 1.1</li>
+          </ul>
+          <p class="doc-feed-note">If you have none of these, go straight to the alternative prompt below. If you have some but not all, use what you have — partial assets are far better than nothing.</p>
+        </div>
+
+        <div class="prompt-block">
+          <div class="prompt-head">
+            <span class="prompt-head-label">Prompt — Brand Voice Extraction (from existing documents)</span>
+            <button class="copy-btn" onclick="copyPrompt(this)">Copy</button>
+          </div>
+          <div class="prompt-text">I'm going to share our existing brand and content documents with you. I want you to extract and synthesise a Brand Voice Profile from this material.
+
+The Brand Voice Profile should define:
+- Our brand personality (3–5 core traits with brief descriptions)
+- Our tone (how we adjust across contexts — formal content vs. social vs. email)
+- Our vocabulary (words and phrases that are distinctly ours; words we never use)
+- Our writing energy (sentence rhythm, use of directness, how we handle complexity)
+- What we never do in content (hard rules, not preferences)
+
+Cross-reference this against the voice audit patterns I identified in Step 1.1 and flag any contradictions between what our guidelines say we should sound like and what our content actually sounds like.
+
+Here are the documents:
+
+<span class="pv">[paste your brand/content documents here]</span>
+
+And here is the voice audit from Step 1.1:
+
+<span class="pv">[paste audit output]</span></div>
+        </div>
+
+        <div class="prompt-block">
+          <div class="prompt-head">
+            <span class="prompt-head-label">Alternative Prompt — if you have no existing documents</span>
+            <button class="copy-btn" onclick="copyPrompt(this)">Copy</button>
+          </div>
+          <div class="prompt-text">I don't have formal brand documentation. I'm going to build our Brand Voice Profile from scratch.
+
+Ask me questions — one at a time — to define:
+- Our brand personality and the 3 words we'd use to describe our voice
+- How we sound at our best (use the content audit patterns I've shared as a starting point)
+- Tone adjustments across our key channels
+- Vocabulary we own vs. vocabulary we avoid
+- Three brands we admire for their content voice, and specifically what we admire
+
+After I've answered all your questions, synthesise the answers into a structured Brand Voice Profile. Flag anywhere the answers seem to contradict each other — that's where our voice is genuinely unclear, and we'll need to make a deliberate choice.
+
+Here are the voice patterns from my content audit:
+<span class="pv">[paste the "patterns at our best" from Step 1.1]</span></div>
+        </div>
+        <div class="wtd">
+          <div class="wtd-label">What to do with the output</div>
+          <p>Save the Brand Voice Profile as Document 1 of your Consistency Stack. Note any contradictions flagged between guidelines and reality — those are decisions you need to make before the next step.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-head">
+        <span class="step-id">Step 1.3</span>
+        <span class="step-name">Codify your Writing Style Rules</span>
+      </div>
+      <div class="step-body">
+        <p>Voice is the personality. Style is the mechanics. This step turns your Brand Voice Profile into specific, enforceable rules — written in a form the AI can follow precisely and consistently, every time.</p>
+        <div class="prompt-block">
+          <div class="prompt-head">
+            <span class="prompt-head-label">Prompt — paste Brand Voice Profile first</span>
+            <button class="copy-btn" onclick="copyPrompt(this)">Copy</button>
+          </div>
+          <div class="prompt-text">Using the Brand Voice Profile above, create a Writing Style Rules document.
+
+This must cover:
+- Sentence length guidelines (with specific ranges, not vague descriptors)
+- Paragraph structure and length
+- Vocabulary preferences: words and phrases we actively use; words we actively avoid
+- Punctuation and formatting conventions
+- How we use (or don't use) humour, irony, and informality
+- How we handle technical language and jargon
+- Headline and subheading style for each of our main content formats
+- Call-to-action style and language
+
+Write every rule as a precise, unambiguous instruction — as if you're briefing a writer who has never seen our content before. Avoid vague directives like "be conversational." Instead write: "Use contractions in body copy. Avoid them in headlines."
+
+After the rules, add a short section called Edge Cases — three scenarios where a writer might reasonably be unsure which rule applies, with a recommended resolution for each.</div>
+        </div>
+        <div class="wtd">
+          <div class="wtd-label">What to do with the output</div>
+          <p>Add to your Consistency Stack as Document 2. The Edge Cases section is often more valuable than the rules themselves — save it separately as a reference for your team.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-head">
+        <span class="step-id">Step 1.4</span>
+        <span class="step-name">Stress-test the Consistency Stack</span>
+      </div>
+      <div class="step-body">
+        <p>Rules that look correct on paper regularly fall apart in practice. Before building on top of this foundation, test it against real content scenarios — including ones designed to break it.</p>
+        <div class="prompt-block">
+          <div class="prompt-head">
+            <span class="prompt-head-label">Prompt</span>
+            <button class="copy-btn" onclick="copyPrompt(this)">Copy</button>
+          </div>
+          <div class="prompt-text">Using the Brand Voice Profile and Writing Style Rules we've built, I want to run a stress test.
+
+Produce three versions of the following content:
+
+Format: <span class="pv">[e.g. 200-word LinkedIn post about a product launch]</span>
+Topic: <span class="pv">[your topic]</span>
+
+Version A: Strictly and literally following every rule in the Consistency Stack
+Version B: Deliberately breaking four rules — tell me explicitly which four you broke and why a writer might make those choices
+Version C: Your own best interpretation of our voice, using the Consistency Stack as guidance rather than instruction
+
+Then evaluate all three versions against the original voice audit patterns from Step 1.1. Which version most closely matches how we actually sound at our best?
+
+If Version A isn't the closest match, identify which specific rules need to be revised, added, or removed.</div>
+        </div>
+        <div class="wtd">
+          <div class="wtd-label">What to do with the output</div>
+          <p>If Version A wins, your Consistency Stack is ready. If it doesn't, revise the rules based on the gap analysis and retest. Most stacks need one or two revision passes before they hold consistently.</p>
+        </div>
+        <div class="section-output">
+          <span class="so-label">✓ Section Output</span>
+          <p>A tested, audited Consistency Stack: a Brand Voice Profile grounded in your actual content, Writing Style Rules with edge cases, and a stress-test baseline. This is the engine's core — everything else runs on top of it.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ════════════════════════════════════════
+       PROBLEM TWO — CONSISTENCY
+  ════════════════════════════════════════ -->
+  <div class="section reveal">
+    <div class="section-header">
+      <div class="section-tag">Problem Two</div>
+      <h2>The Consistency Problem</h2>
+      <p class="section-pain">"It worked yesterday. Today it's rubbish."</p>
+    </div>
+    <div class="section-intro">
+      <p>The second failure mode, and the one that kills most AI content experiments. Teams get one exceptional output, assume the job is done, and then watch quality decline unpredictably. This isn't a prompting problem. It's a systems problem: the AI doesn't know what content type it's producing, what structural rules apply, or what information it needs to do the job properly.</p>
+      <p>This section builds the three components that turn one-off results into repeatable ones: Content Output Rules for every format, a Content Input System for every brief, and an Iteration Framework that makes refinement structured rather than instinctive.</p>
+    </div>
+
+    <div class="step">
+      <div class="step-head">
+        <span class="step-id">Step 2.1</span>
+        <span class="step-name">Build your Content Output Rules — from existing content</span>
+      </div>
+      <div class="step-body">
+        <p>Every content format your team produces has structural patterns — even if nobody has ever written them down. This step surfaces those patterns from your best existing work and codifies them as rules the engine follows every time.</p>
+
+        <div class="doc-feed">
+          <div class="doc-feed-label">For each content format, gather</div>
+          <ul>
+            <li>3–5 of your best-performing examples</li>
+            <li>Any existing format briefs or templates</li>
+            <li>Platform or channel requirements</li>
+            <li>SEO or search intent notes (if applicable)</li>
+          </ul>
+        </div>
+
+        <div class="prompt-block">
+          <div class="prompt-head">
+            <span class="prompt-head-label">Prompt — run once per content format</span>
+            <button class="copy-btn" onclick="copyPrompt(this)">Copy</button>
+          </div>
+          <div class="prompt-text">I'm going to share our best examples of a specific content format, along with any existing format guidance we have. I want you to extract the structural patterns and codify them as Content Output Rules.
+
+Content format: <span class="pv">[e.g. long-form blog post / LinkedIn post / email newsletter / product page]</span>
+Channel: <span class="pv">[e.g. company blog / LinkedIn / Mailchimp / website]</span>
+Primary audience: <span class="pv">[describe your reader specifically]</span>
+Primary goal: <span class="pv">[e.g. build authority / drive organic traffic / convert / retain]</span>
+
+From the examples I share, identify:
+- Structural patterns (how the best examples open, develop, and close)
+- Typical length range and paragraph density
+- Use of subheadings, lists, and visual breaks
+- How the best examples handle the opening hook
+- How calls-to-action are constructed
+- Any SEO or platform-specific patterns you can detect
+
+Then combine these observations with any format guidance I provide to produce a Content Output Rules document for this format — written as precise instructions the AI can follow as a brief.
+
+Add a "This format never does" section at the end — hard rules, not preferences.
+
+Here are the examples and any existing guidance:
+<span class="pv">[paste your best content examples and existing format guidance]</span></div>
+        </div>
+        <div class="wtd">
+          <div class="wtd-label">What to do with the output</div>
+          <p>Save each format's Output Rules as a separate document. Run this for every content format your team regularly produces. Aim for five formats minimum before considering the engine production-ready.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-head">
+        <span class="step-id">Step 2.2</span>
+        <span class="step-name">Build your Content Input System</span>
+      </div>
+      <div class="step-body">
+        <p>Great output requires great input. Most consistency failures trace back to briefs — vague, incomplete, or inconsistent briefing that leaves the AI making assumptions it shouldn't be making. This step builds a briefing system that sets every piece of content up properly before the engine touches it.</p>
+        <div class="prompt-block">
+          <div class="prompt-head">
+            <span class="prompt-head-label">Prompt</span>
+            <button class="copy-btn" onclick="copyPrompt(this)">Copy</button>
+          </div>
+          <div class="prompt-text">I need to build a Content Brief Template that will serve as the standard input into our AI Content Engine.
+
+Our content formats are: <span class="pv">[list your formats]</span>
+Our team includes: <span class="pv">[e.g. in-house marketer, external agency, freelance writers]</span>
+Our approval process: <span class="pv">[brief description — who approves what before publishing]</span>
+
+Design a Content Brief Template that:
+
+1. Captures all information the AI needs to produce strong, on-brief content without assumptions
+2. Is simple enough that a non-marketer — including a salesperson or subject matter expert — could complete it correctly
+3. Includes a short instruction for each field explaining what "good" looks like for that field
+4. Has a section for tone overrides — where this specific brief differs from our standard Consistency Stack
+5. Flags any compliance, legal, or brand sensitivity considerations relevant to this piece
+
+The template should work across all our content formats. Where specific formats need additional fields, note those as optional extensions at the end.
+
+After building the template, write a one-page Brief Quality Checklist — the five things a brief must include before the engine should touch it.</div>
+        </div>
+        <div class="wtd">
+          <div class="wtd-label">What to do with the output</div>
+          <p>Add the template to your shared content workspace. The Brief Quality Checklist becomes your team's gate-check before any content enters the engine — make it visible wherever briefs are submitted.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-head">
+        <span class="step-id">Step 2.3</span>
+        <span class="step-name">Build your Iteration Framework</span>
+      </div>
+      <div class="step-body">
+        <p>No output is right on the first pass. The teams that get the best results from AI content aren't the ones with the best prompts — they're the ones with the most structured approach to refinement. This step builds that process, including a scoring rubric grounded in your own quality standards.</p>
+        <div class="prompt-block">
+          <div class="prompt-head">
+            <span class="prompt-head-label">Prompt — paste Consistency Stack first</span>
+            <button class="copy-btn" onclick="copyPrompt(this)">Copy</button>
+          </div>
+          <div class="prompt-text">Using the Consistency Stack above as the quality standard, build me an Iteration Framework for reviewing and refining AI content output.
+
+The framework should include:
+
+1. A Quality Scoring Rubric — five criteria, scored 1–5, grounded in our specific Consistency Stack. Not generic quality criteria — criteria that reflect our actual standards.
+
+2. A set of Refinement Prompts — for each criterion, a specific prompt I can run when output scores below 3. The prompts should diagnose the problem and direct targeted improvement rather than asking the AI to "try again."
+
+3. An Iteration Decision Rule — when to refine the output vs. when to reject it and restart with a revised brief. Include a specific threshold (e.g. "if total score is below X, restart").
+
+4. A Learning Log Format — a simple table I can use to record what changes improved output over time, so we build institutional knowledge rather than repeating the same errors.
+
+Ground the rubric criteria in these priorities: brand voice accuracy, structural adherence to format rules, clarity and singularity of message, audience relevance, and originality of angle.</div>
+        </div>
+        <div class="wtd">
+          <div class="wtd-label">What to do with the output</div>
+          <p>The rubric and refinement prompts live alongside the engine. The Learning Log is a shared document — every team member adds to it after each iteration session. After six weeks, the patterns in the log will tell you exactly where your Consistency Stack needs strengthening.</p>
+        </div>
+        <div class="section-output">
+          <span class="so-label">✓ Section Output</span>
+          <p>Content Output Rules extracted from your best existing work, a Content Brief Template with a quality gate checklist, and an Iteration Framework with a scoring rubric grounded in your own standards. The engine now has structure, input discipline, and a feedback loop.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ════════════════════════════════════════
+       PROBLEM THREE — SCALE
+  ════════════════════════════════════════ -->
+  <div class="section reveal">
+    <div class="section-header">
+      <div class="section-tag">Problem Three</div>
+      <h2>The Scale Problem</h2>
+      <p class="section-pain">"Only one person knows how to run it properly."</p>
+    </div>
+    <div class="section-intro">
+      <p>The most common failure mode in any team, regardless of size. One person builds something that works brilliantly. Nobody else can replicate it. The engine lives in one person's chat history and the moment they're away, quality collapses. When they leave the business, it collapses entirely.</p>
+      <p>This section makes the engine transferable — documented, governed, and runnable by any qualified team member from day one. It also addresses the reality that most organisations involve more than one tool, more than one team, and more than one interpretation of what "on-brand" means.</p>
+    </div>
+
+    <div class="step">
+      <div class="step-head">
+        <span class="step-id">Step 3.1</span>
+        <span class="step-name">Write your Engine's System Instructions</span>
+      </div>
+      <div class="step-body">
+        <p>Most AI platforms support persistent system instructions — rules that apply to every conversation without needing to be re-established each time. This is where your Consistency Stack lives permanently. Getting these right is the single most important technical step in the entire build.</p>
+        <div class="prompt-block">
+          <div class="prompt-head">
+            <span class="prompt-head-label">Prompt — paste your full Consistency Stack first</span>
+            <button class="copy-btn" onclick="copyPrompt(this)">Copy</button>
+          </div>
+          <div class="prompt-text">Using the Brand Voice Profile and Writing Style Rules above, write a set of System Instructions I can install into my AI platform's persistent settings.
+
+These instructions should:
+- Open with a concise description of who we are, what we do, and who we write for (3–4 sentences maximum)
+- State our brand voice rules clearly and specifically — using the exact language from our Voice Profile
+- State our writing style rules precisely — no vague descriptors
+- List our content formats and any standing structural rules for each
+- Define the AI's default behaviour when given a content brief without a format specified
+- Define absolute prohibitions — things the AI must never do regardless of how it is briefed
+- Include a protocol for handling briefs that conflict with the Consistency Stack rules (e.g. a request for a tone that contradicts our voice guidelines)
+
+Write these as direct instructions to the AI model — second person, imperative, unambiguous. The test: a new team member should be able to paste these into a fresh session and produce output indistinguishable from our standard within the first attempt.
+
+After the System Instructions, write a one-paragraph plain-language summary of what these instructions do — for use in the Team Guide.</div>
+        </div>
+        <div class="wtd">
+          <div class="wtd-label">What to do with the output</div>
+          <p>Install the System Instructions into your platform's persistent settings: ChatGPT → Custom Instructions / Claude → Projects / Gemini → Gems / Copilot → check your organisation's configuration. Test with two different team members before rolling out. If the platform updates its interface and these locations change, the methodology remains identical.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-head">
+        <span class="step-id">Step 3.2</span>
+        <span class="step-name">Document the engine for your team</span>
+      </div>
+      <div class="step-body">
+        <p>System Instructions handle the AI side. Your team still needs to know how to use the engine correctly, consistently, and without relying on the person who built it to explain it every time.</p>
+        <div class="prompt-block">
+          <div class="prompt-head">
+            <span class="prompt-head-label">Prompt</span>
+            <button class="copy-btn" onclick="copyPrompt(this)">Copy</button>
+          </div>
+          <div class="prompt-text">I need to write a Team Guide for our AI Content Engine.
+
+Our team: <span class="pv">[describe who will use this — roles, experience with AI, location]</span>
+Our platform: <span class="pv">[primary AI platform the team will use]</span>
+Our content workspace: <span class="pv">[where documents and briefs live — e.g. Notion / Confluence / Google Drive / SharePoint]</span>
+
+The Team Guide should cover:
+1. What the engine is, what it does, and what it doesn't do (one short paragraph each)
+2. Step-by-step: how to start a new content session — including where to find the System Instructions, how to verify they're active, and how to begin
+3. How to complete a Content Brief correctly — with a worked example for our most common content format
+4. How to run the brief through the engine and interpret the first output
+5. How to apply the Iteration Framework when output needs refinement
+6. What to do when output quality is consistently poor — diagnostic questions before escalating
+7. What the engine must not be used for — clear boundaries
+8. Who owns the engine, how to request changes, and how changes are tested before rollout
+
+Write this in plain, direct language. Assume the reader has used AI tools casually but has never worked within a structured AI content system. No jargon. No hype.</div>
+        </div>
+        <div class="wtd">
+          <div class="wtd-label">What to do with the output</div>
+          <p>Publish this in your team's primary documentation tool alongside the Consistency Stack, Output Rules, and Brief Template. This is the engine's manual. It should be findable by anyone in the team within 30 seconds.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-head">
+        <span class="step-id">Step 3.3</span>
+        <span class="step-name">Establish governance</span>
+      </div>
+      <div class="step-body">
+        <p>Every working system needs an owner, a maintenance schedule, and clear rules for how it evolves. Without this, the engine drifts — rules go stale, team members work around them, and eventually nobody trusts it. This is especially important in larger organisations where brand standards are subject to multiple stakeholders and periodic refreshes.</p>
+        <div class="prompt-block">
+          <div class="prompt-head">
+            <span class="prompt-head-label">Prompt</span>
+            <button class="copy-btn" onclick="copyPrompt(this)">Copy</button>
+          </div>
+          <div class="prompt-text">Help me create a Governance Document for our AI Content Engine.
+
+Organisation context: <span class="pv">[size, industry, how content is structured — centralised vs. distributed]</span>
+Engine owner: <span class="pv">[role, not name]</span>
+Content volume: <span class="pv">[approximate pieces per week across all formats]</span>
+Stakeholders with a say in brand standards: <span class="pv">[e.g. Head of Brand, Legal, CMO, agency partner]</span>
+
+The Governance Document should define:
+1. Engine ownership: what the owner is responsible for and what requires escalation
+2. Review cadence: scheduled reviews of the Consistency Stack (minimum quarterly), Output Rules, and System Instructions
+3. Trigger events for unscheduled reviews — what circumstances require an immediate review (e.g. brand refresh, new channel, quality complaints, significant AI platform update)
+4. Change management: how proposed changes to the engine are documented, tested on a sample of content, approved, and rolled out
+5. Quality monitoring: how output quality is tracked between scheduled reviews, and what threshold triggers a review outside the normal cadence
+6. Incident protocol: what happens when AI-generated content that shouldn't have been published goes out — the response process and retrospective
+
+Keep it to two pages maximum. Practical, not bureaucratic. Include a one-page summary version suitable for sharing with senior stakeholders who need to understand the governance model without reading the full document.</div>
+        </div>
+        <div class="wtd">
+          <div class="wtd-label">What to do with the output</div>
+          <p>Share the one-page summary with your Head of Marketing, CMO, or equivalent stakeholder during rollout. It demonstrates the engine is professionally governed — which is often the thing that converts a sceptic into a sponsor.</p>
+        </div>
+        <div class="section-output">
+          <span class="so-label">✓ Section Output</span>
+          <p>System Instructions installed in your platform, a Team Guide any qualified team member can follow, and a Governance Document with a senior-stakeholder summary. The engine is now transferable, maintainable, and professionally governed.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ════════════════════════════════════════
+       PROBLEM FOUR — HUMAN
+  ════════════════════════════════════════ -->
+  <div class="section reveal">
+    <div class="section-header">
+      <div class="section-tag">Problem Four</div>
+      <h2>The Human Problem</h2>
+      <p class="section-pain">"The team doesn't trust it. Legal won't approve it. The brand manager won't let go."</p>
+    </div>
+    <div class="section-intro">
+      <p>Most AI content implementations don't fail technically. They fail politically. Someone feels threatened by what the engine implies about their role. Someone is protective of brand voice in a way that's personal, not professional. Legal has concerns that are legitimate but framed as blockers. The brand manager has spent years developing taste they're not ready to delegate to a system.</p>
+      <p>None of these objections are irrational. They're predictable. This section gives you the tools to navigate them — before they find you.</p>
+    </div>
+
+    <div class="step">
+      <div class="step-head">
+        <span class="step-id">Step 4.1</span>
+        <span class="step-name">Map resistance before it surfaces</span>
+      </div>
+      <div class="step-body">
+        <p>The worst time to encounter resistance is during a rollout. The best time is six weeks before one. This prompt maps who will push back, why, and what will actually move them.</p>
+        <div class="prompt-block">
+          <div class="prompt-head">
+            <span class="prompt-head-label">Prompt</span>
+            <button class="copy-btn" onclick="copyPrompt(this)">Copy</button>
+          </div>
+          <div class="prompt-text">I'm preparing to introduce an AI Content Engine to my organisation. I want to anticipate resistance before the rollout.
+
+Organisation type: <span class="pv">[industry, culture — e.g. traditional / fast-moving / risk-averse]</span>
+Stakeholders involved in or affected by content: <span class="pv">[list roles — e.g. Head of Brand, Legal, CMO, Sales, external agency]</span>
+Current content process: <span class="pv">[brief description of how content is currently produced and approved]</span>
+
+For each stakeholder group, identify:
+- Their most likely concern (quality, control, job security, legal risk, or brand integrity)
+- The specific scenario they'll be imagining when they hear "AI content engine"
+- What evidence, demonstration, or reassurance would most effectively address that concern
+- What language to use — and what language to avoid — when presenting this to them
+
+Then write me:
+1. A one-paragraph positioning statement for the engine — for use with senior stakeholders
+2. A one-paragraph positioning statement for the engine — for use with the content team
+3. A list of the three questions I should be able to answer before presenting to any audience</div>
+        </div>
+        <div class="wtd">
+          <div class="wtd-label">What to do with the output</div>
+          <p>Have the positioning statements ready before any conversation about the engine — formal or informal. The questions list is your self-briefing checklist. If you can't answer all three confidently, you're not ready to present.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-head">
+        <span class="step-id">Step 4.2</span>
+        <span class="step-name">Design a phased adoption plan</span>
+      </div>
+      <div class="step-body">
+        <p>The biggest mistake teams make is asking for a leap of faith. Sceptics don't leap. They need a track record — a series of small, visible wins that build trust incrementally and let them revise their position without losing face.</p>
+        <div class="prompt-block">
+          <div class="prompt-head">
+            <span class="prompt-head-label">Prompt</span>
+            <button class="copy-btn" onclick="copyPrompt(this)">Copy</button>
+          </div>
+          <div class="prompt-text">I need a phased adoption plan for our AI Content Engine that builds stakeholder confidence through demonstrated performance rather than advocacy.
+
+Current content team: <span class="pv">[who produces content and what their relationship with AI is currently]</span>
+Key sceptics: <span class="pv">[roles most likely to resist — and why]</span>
+90-day goal: <span class="pv">[what adoption looks like at full deployment]</span>
+Risk tolerance: <span class="pv">[how much content quality variance is acceptable during the trial period]</span>
+
+Design a three-phase adoption plan that:
+- Phase 1: Starts with the lowest-risk content type where failure has no audience consequences. Specifies exactly which content type, why, and what success looks like.
+- Phase 2: Expands to a moderate-risk format once Phase 1 has produced a documented quality track record. Specifies the go/no-go criteria before moving to Phase 2.
+- Phase 3: Full deployment to the primary content formats, with specific involvement of the key sceptics as quality reviewers — not passengers.
+
+For each phase, specify: content types included, who runs the engine, who reviews output, how quality is documented, and what triggers a pause or rollback.
+
+The plan should involve sceptics as collaborators in the testing process — not observers of it.</div>
+        </div>
+        <div class="wtd">
+          <div class="wtd-label">What to do with the output</div>
+          <p>Share Phase One with stakeholders — not the full plan. Give people the next step, not the whole staircase. The full plan is your internal roadmap.</p>
+        </div>
+        <div class="section-output">
+          <span class="so-label">✓ Section Output</span>
+          <p>A stakeholder resistance map, two calibrated positioning statements, a self-briefing checklist, and a three-phase adoption plan that builds trust through evidence rather than argument. The human side of implementation, handled.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ════════════════════════════════════════
+       PROBLEM FIVE — MEASUREMENT
+  ════════════════════════════════════════ -->
+  <div class="section reveal">
+    <div class="section-header">
+      <div class="section-tag">Problem Five</div>
+      <h2>The Measurement Problem</h2>
+      <p class="section-pain">"We think it's working. We have no idea if it actually is."</p>
+    </div>
+    <div class="section-intro">
+      <p>The gap that almost every implementation ignores. Teams build the engine, start producing content, and assume that because things feel faster, they must be better. They're not always. And without measurement, there's no way to improve systematically, no way to justify the investment to the business, and no honest answer when a senior stakeholder asks what it's actually delivering.</p>
+      <p>This section builds the measurement infrastructure before you need it — because baseline data captured after the fact is worth almost nothing.</p>
+    </div>
+
+    <div class="step">
+      <div class="step-head">
+        <span class="step-id">Step 5.1</span>
+        <span class="step-name">Establish your baseline — before you go live</span>
+      </div>
+      <div class="step-body">
+        <p>Benchmarks set before the engine goes live are worth ten times those set after. Run this step before any content enters the engine in a production capacity.</p>
+        <div class="prompt-block">
+          <div class="prompt-head">
+            <span class="prompt-head-label">Prompt</span>
+            <button class="copy-btn" onclick="copyPrompt(this)">Copy</button>
+          </div>
+          <div class="prompt-text">I need to establish a measurement baseline before our AI Content Engine goes live.
+
+Content formats in scope: <span class="pv">[list them]</span>
+Current production process: <span class="pv">[who produces what, how long it takes end-to-end]</span>
+Current content volume: <span class="pv">[pieces produced per week/month by format]</span>
+Available performance data: <span class="pv">[what you can actually measure — e.g. organic traffic, email open rates, engagement, conversion]</span>
+Team size producing content: <span class="pv">[FTE or equivalent hours per week]</span>
+
+Build a baseline measurement framework covering three categories:
+
+Quality metrics: How do we measure whether output meets our brand standard? Include both a subjective quality score (using our Iteration rubric) and any objective proxies available (e.g. readability scores, engagement rates on existing content).
+
+Velocity metrics: How fast does content currently move from brief to published? Include time-to-first-draft, revision cycles, and total time-to-publish for each format.
+
+Performance metrics: What does content currently deliver commercially? Use whatever data is available — imperfect baselines are still baselines.
+
+For each metric, specify: how to measure it, where the data lives, how often to record it, and what a meaningful improvement looks like at 30, 60, and 90 days.
+
+Design the tracking format to be maintainable by a team of one to two people in under 30 minutes per week.</div>
+        </div>
+        <div class="wtd">
+          <div class="wtd-label">What to do with the output</div>
+          <p>Record your baseline this week, before any content enters the engine. Set a calendar reminder for a 30-day review. The data you capture in the first 90 days is the most valuable you'll ever have — it's the only period when you have a clean before/after comparison.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-head">
+        <span class="step-id">Step 5.2</span>
+        <span class="step-name">Build the business case</span>
+      </div>
+      <div class="step-body">
+        <p>At 60–90 days, someone will ask if it's worth it. This prompt turns your tracking data into a business case that speaks in the language the business understands — not content metrics, but commercial and operational outcomes.</p>
+        <div class="prompt-block">
+          <div class="prompt-head">
+            <span class="prompt-head-label">Prompt — run at 60–90 days</span>
+            <button class="copy-btn" onclick="copyPrompt(this)">Copy</button>
+          </div>
+          <div class="prompt-text">I need to build a business case for our AI Content Engine based on 90 days of live data.
+
+Here is our tracking data:
+
+Baseline (pre-engine):
+- Content volume: <span class="pv">[pieces per week by format]</span>
+- Time per piece: <span class="pv">[by format — brief to published]</span>
+- Quality scores: <span class="pv">[average rubric scores from manual review]</span>
+- Content performance: <span class="pv">[traffic, engagement, conversion — whatever you tracked]</span>
+
+Current (post-engine, 90 days):
+- Content volume: <span class="pv">[same metrics]</span>
+- Time per piece: <span class="pv">[same metrics]</span>
+- Quality scores: <span class="pv">[same metrics]</span>
+- Content performance: <span class="pv">[same metrics]</span>
+
+Team details:
+- Team size: <span class="pv">[FTE]</span>
+- Blended hourly cost: <span class="pv">[approximate]</span>
+
+Build a business case covering:
+1. Time and cost saved — calculate the commercial value of hours freed
+2. Output quality trajectory — is quality improving, holding, or declining over the 90 days?
+3. Content velocity and its downstream impact on the marketing programme
+4. Risks identified and how they were managed
+5. Recommended next investment — what expanding the engine's scope would deliver
+
+Write for a non-marketing senior audience. Maximum one page. Lead with the commercial outcome, not the content metrics.</div>
+        </div>
+        <div class="wtd">
+          <div class="wtd-label">What to do with the output</div>
+          <p>Present this to your Head of Marketing, CMO, or CFO. If the data is strong, it's your argument for expanding scope. If it's mixed, it's your roadmap for what to fix — and it demonstrates you're managing the engine with rigour, not just optimism.</p>
+        </div>
+        <div class="section-output">
+          <span class="so-label">✓ Section Output</span>
+          <p>A pre-launch baseline framework, a 90-day tracking system, and a business case template. You can now prove the engine is working — or identify precisely what to fix when it isn't.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- PROJECT ARCHITECTURE -->
+  <div class="project-section reveal">
+    <div class="project-inner">
+      <div class="block-label">Final Step — Project Architecture</div>
+      <h2>Give the engine a home</h2>
+      <p>The most common reason well-built engines stop being used: nobody can find anything. The Consistency Stack is in one person's downloads folder. The Brief Template is in a chat history. The Governance Document was emailed once and never opened again. This section creates the infrastructure that makes the engine permanent.</p>
+
+      <div class="project-grid">
+        <div class="project-item">
+          <div class="project-item-label">Folder 01</div>
+          <h4>The Engine Core</h4>
+          <p>Brand Voice Profile, Writing Style Rules, System Instructions (with version history). This folder is read-only for most team members — changes require the engine owner's sign-off.</p>
+        </div>
+        <div class="project-item">
+          <div class="project-item-label">Folder 02</div>
+          <h4>Content Output Rules</h4>
+          <p>One document per content format. Named clearly: Blog_Output_Rules_v2, LinkedIn_Output_Rules_v1, etc. Version-controlled — old versions archived, not deleted.</p>
+        </div>
+        <div class="project-item">
+          <div class="project-item-label">Folder 03</div>
+          <h4>Briefs & Inputs</h4>
+          <p>The live Brief Template plus a library of completed briefs. Completed briefs are your training data — the ones that produced great output are worth keeping and studying.</p>
+        </div>
+        <div class="project-item">
+          <div class="project-item-label">Folder 04</div>
+          <h4>Quality & Learning</h4>
+          <p>The Iteration Framework, the Learning Log, and the quality tracking data. This folder gets richer over time — it's the engine's institutional memory.</p>
+        </div>
+        <div class="project-item">
+          <div class="project-item-label">Folder 05</div>
+          <h4>Governance & Guides</h4>
+          <p>The Governance Document, the Team Guide, the adoption plan, and the measurement framework. Everything a new team member or senior stakeholder needs to understand how the engine works and who owns it.</p>
+        </div>
+        <div class="project-item">
+          <div class="project-item-label">Folder 06</div>
+          <h4>Archive</h4>
+          <p>Old versions of everything. Never delete — always archive. The difference between v1 and v3 of your Consistency Stack is one of the most instructive documents in the whole project.</p>
+        </div>
+      </div>
+
+      <div class="project-cadence">
+        <h4>Maintenance Cadence</h4>
+        <div class="cadence-row">
+          <span class="cadence-freq">Weekly</span>
+          <span class="cadence-action">Update the Learning Log after each content session. Note what worked, what didn't, and any patterns emerging.</span>
+        </div>
+        <div class="cadence-row">
+          <span class="cadence-freq">Monthly</span>
+          <span class="cadence-action">Review quality tracking data. Flag any formats where scores are declining. Update Output Rules if structural patterns have drifted.</span>
+        </div>
+        <div class="cadence-row">
+          <span class="cadence-freq">Quarterly</span>
+          <span class="cadence-action">Full Consistency Stack review. Re-run the content voice audit from Step 1.1 on the last quarter's output. Update System Instructions if rules have evolved.</span>
+        </div>
+        <div class="cadence-row">
+          <span class="cadence-freq">On trigger</span>
+          <span class="cadence-action">Brand refresh, new channel launch, significant AI platform update, or sustained quality decline. Treat as a mini-rebuild of the affected components.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RISK SECTION -->
+  <div class="risk-section reveal">
+    <div class="block-label">Before you go live — What can go wrong</div>
+    <p>Most engine failures are slow and quiet. They don't announce themselves. Understanding the failure modes in advance — and building the monitoring to catch them early — is the difference between an engine that improves over time and one that quietly degrades until nobody trusts it.</p>
+    <div class="risk-grid">
+      <div class="risk-item">
+        <div class="risk-name">Voice drift</div>
+        <p>Output gradually shifts away from the brand standard — not wrong enough to fail approval, but not right enough to be genuinely good. Usually caused by Consistency Stack rules that are too vague or a stack that hasn't been updated after a brand evolution. <strong>Fix: quarterly content audit using Step 1.1.</strong></p>
+      </div>
+      <div class="risk-item">
+        <div class="risk-name">Brief collapse</div>
+        <p>Output quality declines as briefs get shorter and vaguer. Teams stop completing the Input System properly once the engine is running. <strong>Fix: the Learning Log will surface this pattern within weeks. Reinstate the Brief Quality Checklist as a mandatory gate.</strong></p>
+      </div>
+      <div class="risk-item">
+        <div class="risk-name">Approval risk</div>
+        <p>AI-generated content that passes internal review can still contain factual errors, outdated information, or subtly wrong claims — particularly in regulated categories. The engine does not replace human sign-off. <strong>Every piece of content requires a human final read before publication. No exceptions.</strong></p>
+      </div>
+      <div class="risk-item">
+        <div class="risk-name">Hallucination</div>
+        <p>AI models can confidently state things that are factually wrong — statistics, attributions, product claims, regulatory details, historical facts. This risk is heightened in financial services, healthcare, legal, and any category where claims carry compliance weight. <strong>Fix: treat AI output as a first draft, never a source of truth. Every factual claim must be independently verified before publication. Brief the engine explicitly to flag uncertainty rather than fabricate.</strong></p>
+      </div>
+      <div class="risk-item">
+        <div class="risk-name">Single point of failure</div>
+        <p>The engine lives in one person's account and institutional knowledge. When they leave, it collapses. <strong>Fix: Steps 3.1–3.3 exist precisely for this. In larger organisations, at least two people should be able to run and maintain the engine independently.</strong></p>
+      </div>
+      <div class="risk-item">
+        <div class="risk-name">Skill atrophy</div>
+        <p>Teams stop writing from scratch and lose the editorial muscle that makes the engine's rules meaningful in the first place. Standards drift because nobody has the judgement left to notice. <strong>Fix: at least one content format per month should be written end-to-end by a human. Keep the standard honest.</strong></p>
+      </div>
+    </div>
+    <p class="risk-note">The measurement framework in Problem Five is your early warning system. If you're tracking quality scores consistently, most of these failures surface as a gradual decline in scores weeks before they become visible in published output.</p>
+  </div>
+
+  <!-- PROVENANCE -->
+  <div class="provenance-band reveal">
+    <span class="provenance-marker">About this playbook</span>
+    <p class="provenance-text">Built from direct implementation experience across B2B, professional services, and consumer brand environments — teams of one to five, scaling to larger distributed content operations. Not a theoretical framework. What actually worked, what consistently failed, and what every course on this subject leaves out.</p>
+  </div>
+
+</main>
+
+<!-- FINALE -->
+<section class="finale">
+  <div class="finale-inner">
+    <h2>You've built it.<br>Here's what you <em>actually</em> have.</h2>
+    <p>Work through this playbook and you walk away with a complete, operational AI Content Engine. Not a concept. Not a collection of prompts. A governed system that produces consistent, on-brand content — and gets measurably better over time.</p>
+
+    <ul class="deliverables">
+      <li>
+        <span class="del-num">01</span>
+        <span>A <strong>Content Voice Audit</strong> — an evidence-based picture of where your brand is consistent and where it's drifting, before you build anything on top of it.</span>
+      </li>
+      <li>
+        <span class="del-num">02</span>
+        <span>A tested <strong>Consistency Stack</strong> — Brand Voice Profile extracted from your actual assets, Writing Style Rules with edge cases, stress-tested against real content scenarios.</span>
+      </li>
+      <li>
+        <span class="del-num">03</span>
+        <span><strong>Content Output Rules</strong> for every format you produce — extracted from your best existing work, not invented from scratch.</span>
+      </li>
+      <li>
+        <span class="del-num">04</span>
+        <span>A <strong>Content Brief Template</strong> with a quality gate checklist, and an <strong>Iteration Framework</strong> with a scoring rubric grounded in your own standards.</span>
+      </li>
+      <li>
+        <span class="del-num">05</span>
+        <span><strong>System Instructions</strong> installed in your platform, a <strong>Team Guide</strong> any qualified team member can follow, and a <strong>Governance Document</strong> with a senior-stakeholder summary.</span>
+      </li>
+      <li>
+        <span class="del-num">06</span>
+        <span>A <strong>stakeholder adoption plan</strong> and resistance map — so the engine survives contact with the organisation.</span>
+      </li>
+      <li>
+        <span class="del-num">07</span>
+        <span>A <strong>measurement framework</strong> and 90-day business case template — so you can prove it's working, and know exactly what to fix when it isn't.</span>
+      </li>
+      <li>
+        <span class="del-num">08</span>
+        <span>A <strong>Project Architecture</strong> with folder structure, version control, and maintenance cadence — so the engine outlasts any single team member.</span>
+      </li>
+    </ul>
+
+    <div class="finale-close">
+      One focused half-day. No course required.<br>
+      The AI already had the keys. This is the door.<br><br>
+      Share freely. Use honestly. Improve it.
+    </div>
+  </div>
+</section>
+
+<footer>
+  Small Team Content Engine — Free Practitioner's Playbook — Share freely, use honestly.
+</footer>
+
+<script>
+  // Copy button
+  function copyPrompt(btn) {
+    const block = btn.closest('.prompt-block');
+    const text = block.querySelector('.prompt-text').innerText;
+    navigator.clipboard.writeText(text).then(() => {
+      btn.textContent = 'Copied';
+      btn.classList.add('copied');
+      setTimeout(() => {
+        btn.textContent = 'Copy';
+        btn.classList.remove('copied');
+      }, 2000);
+    }).catch(() => {
+      btn.textContent = 'Error';
+      setTimeout(() => { btn.textContent = 'Copy'; }, 2000);
+    });
+  }
+
+  // Scroll reveal
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.08 });
+
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+
+</body>
+</html>
